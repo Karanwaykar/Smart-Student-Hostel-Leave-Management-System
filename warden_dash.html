@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- SUMMARY METRICS -->
+<div class="row mb-4 text-center">
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h3 class="text-primary mb-0">{{ stats.total_students }}</h3>
+            <small class="text-muted">Registered Students</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h3 class="text-warning mb-0">{{ stats.pending_leaves }}</h3>
+            <small class="text-muted">Pending Leaves</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h3 class="text-success mb-0">{{ stats.approved_leaves }}</h3>
+            <small class="text-muted">Approved Leaves</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h3 class="text-danger mb-0">{{ stats.open_tickets }}</h3>
+            <small class="text-muted">Active Maintenance Tickets</small>
+        </div>
+    </div>
+</div>
+
+<!-- LEAVE APPROVALS -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white fw-bold">Student Leave Requests</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Student (Room)</th>
+                    <th>Type & Dates</th>
+                    <th>Destination & Reason</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in leaves %}
+                <tr>
+                    <td><strong>{{ l.student.name }}</strong><br><small class="text-muted">Room {{ l.student.room_no
+                            }}</small></td>
+                    <td><span class="badge bg-info text-dark">{{ l.leave_type }}</span><br><small>{{ l.from_date }} to
+                            {{ l.to_date }}</small></td>
+                    <td><strong>{{ l.destination }}</strong><br><small>{{ l.reason }}</small></td>
+                    <td>
+                        <span
+                            class="badge bg-{{ 'success' if l.status == 'Approved' else ('danger' if l.status == 'Rejected' else 'warning text-dark') }}">
+                            {{ l.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if l.status == 'Pending' %}
+                        <form action="{{ url_for('update_leave', leave_id=l.id) }}" method="POST" class="d-flex gap-1">
+                            <input type="text" name="remark" class="form-control form-control-sm" placeholder="Remark">
+                            <button name="decision" value="Approved" class="btn btn-success btn-sm">Approve</button>
+                            <button name="decision" value="Rejected" class="btn btn-danger btn-sm">Reject</button>
+                        </form>
+                        {% else %}
+                        <small class="text-muted">{{ l.warden_remark or 'Processed' }}</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No leave requests available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MAINTENANCE TICKETS -->
+<div class="card shadow-sm">
+    <div class="card-header bg-dark text-white fw-bold">Room Maintenance Tickets</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Student (Room)</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Update Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tickets %}
+                <tr>
+                    <td>#{{ t.id }}</td>
+                    <td>{{ t.student.name }} ({{ t.student.room_no }})</td>
+                    <td>{{ t.category }}</td>
+                    <td>{{ t.description }}</td>
+                    <td>
+                        <form action="{{ url_for('update_ticket', ticket_id=t.id) }}" method="POST"
+                            class="d-flex gap-2">
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="Open" {{ 'selected' if t.status=='Open' }}>Open</option>
+                                <option value="In Progress" {{ 'selected' if t.status=='In Progress' }}>In Progress
+                                </option>
+                                <option value="Resolved" {{ 'selected' if t.status=='Resolved' }}>Resolved</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No maintenance tickets logged.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

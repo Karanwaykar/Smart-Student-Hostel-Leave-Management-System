@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-12">
+        <div class="card bg-white shadow-sm p-3 d-flex flex-row justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0">{{ student.name }}</h5>
+                <small class="text-muted">Room: <strong>{{ student.room_no }}</strong> | Parent Email: {{
+                    student.parent_email }}</small>
+            </div>
+            <span class="badge bg-primary fs-6">Active Resident</span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- APPLY LEAVE FORM -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white fw-bold">Apply for Hostel Leave / Outpass</div>
+            <div class="card-body">
+                <form action="{{ url_for('apply_leave') }}" method="POST">
+                    <div class="mb-2">
+                        <label class="form-label">Leave Type</label>
+                        <select name="leave_type" class="form-select" required>
+                            <option value="Outpass">Day Outpass</option>
+                            <option value="Weekend">Weekend Home Visit</option>
+                            <option value="Vacation">Semester Vacation</option>
+                            <option value="Medical">Medical Leave</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label">From Date</label>
+                            <input type="date" name="from_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label">To Date</label>
+                            <input type="date" name="to_date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Destination</label>
+                        <input type="text" name="destination" class="form-control" placeholder="City / Address"
+                            required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reason</label>
+                        <textarea name="reason" class="form-control" rows="2" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Submit Leave Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAINTENANCE TICKET FORM -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-bold">Raise Room Maintenance Ticket</div>
+            <div class="card-body">
+                <form action="{{ url_for('raise_ticket') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Issue Category</label>
+                        <select name="category" class="form-select" required>
+                            <option value="Electrical">Electrical (Fan, Light, Socket)</option>
+                            <option value="Plumbing">Plumbing / Water</option>
+                            <option value="Wi-Fi">Wi-Fi / LAN Issue</option>
+                            <option value="Furniture">Furniture / Door Lock</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Issue Description</label>
+                        <textarea name="description" class="form-control" rows="5"
+                            placeholder="Describe the issue in Room {{ student.room_no }}..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100">Submit Ticket</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LEAVE HISTORY TABLE -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-bold">My Leave History</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Type</th>
+                    <th>Dates</th>
+                    <th>Destination</th>
+                    <th>Status</th>
+                    <th>Warden Remark</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in leaves %}
+                <tr>
+                    <td>{{ l.leave_type }}</td>
+                    <td>{{ l.from_date }} to {{ l.to_date }}</td>
+                    <td>{{ l.destination }}</td>
+                    <td>
+                        <span
+                            class="badge bg-{{ 'success' if l.status == 'Approved' else ('danger' if l.status == 'Rejected' else 'warning text-dark') }}">
+                            {{ l.status }}
+                        </span>
+                    </td>
+                    <td>{{ l.warden_remark or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No leave requests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MAINTENANCE HISTORY TABLE -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-bold">My Maintenance Tickets</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ticket #</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tickets %}
+                <tr>
+                    <td>#{{ t.id }}</td>
+                    <td>{{ t.category }}</td>
+                    <td>{{ t.description }}</td>
+                    <td>
+                        <span
+                            class="badge bg-{{ 'success' if t.status == 'Resolved' else ('info text-dark' if t.status == 'In Progress' else 'secondary') }}">
+                            {{ t.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No tickets raised yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
